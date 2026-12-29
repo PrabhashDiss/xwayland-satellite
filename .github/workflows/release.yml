@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libxcb1-dev libxcb-cursor-dev
+      - run: cargo build --release --locked --package xwayland-satellite
+      - run: tar -czf xwayland-satellite-linux-x86_64.tar.gz -C target/release xwayland-satellite
+      - run: gh release create "v0.0.$GITHUB_RUN_NUMBER" xwayland-satellite-linux-x86_64.tar.gz --target "$GITHUB_SHA" --title "v0.0.$GITHUB_RUN_NUMBER" --notes "Built from $GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
